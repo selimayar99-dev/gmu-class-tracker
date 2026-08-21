@@ -71,3 +71,9 @@ def run_sweep():
 
 if __name__ == "__main__":
     run_sweep()
+
+if __name__ == "__main__":
+    # TEMPORARY TEST ALERT
+    send_alert("TEST COURSE 101", "99999")
+    
+    run_sweep()
