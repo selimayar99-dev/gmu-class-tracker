@@ -10,11 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "watch = keep polling, check = read the counts once and stop"
+        description: "watch = keep polling, check = read the counts once, test-alert = send a test alert"
         type: choice
         options:
           - watch
           - check
+          - test-alert
         default: watch
 
 concurrency:
@@ -34,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Watch for open seats
         id: watch
-        run: python3 watch.py ${{ inputs.mode == 'check' && '--once' || '' }}
+        run: python3 watch.py ${{ inputs.mode == 'check' && '--once' || inputs.mode == 'test-alert' && '--test-alert' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MENTION: ${{ github.repository_owner }}
