@@ -1,0 +1,31 @@
+name: GMU seat watch
+
+# Each run polls for about 5 hours 40 minutes, then the next one takes over.
+# The schedule fires more often than that on purpose: extra triggers simply
+# wait in line (or are replaced), so a skipped trigger never leaves a gap.
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: gmu-seat-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch for open seats
+        run: python3 watch.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MENTION: ${{ github.repository_owner }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

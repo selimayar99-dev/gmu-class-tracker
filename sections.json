@@ -1,0 +1,22 @@
+{
+  "term": "202710",
+  "stop_after": "2027-01-26",
+  "poll_seconds": 60,
+  "run_minutes": 340,
+  "remind_minutes": 15,
+  "register_url": "https://ssbstureg.gmu.edu/StudentRegistrationSsb/ssb/term/termSelection?mode=registration",
+  "sections": [
+    {
+      "crn": "16777",
+      "name": "ECE 321 lab 202",
+      "when": "Mon 1:30-2:45 pm",
+      "swap_from": "16776"
+    },
+    {
+      "crn": "16778",
+      "name": "ECE 321 lab 203",
+      "when": "Mon 5:55-7:10 pm",
+      "swap_from": "16776"
+    }
+  ]
+}
