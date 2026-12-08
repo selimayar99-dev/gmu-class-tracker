@@ -11,8 +11,9 @@ Alerts go to every channel that is configured:
   - Discord webhook      (set the DISCORD_WEBHOOK_URL secret)
 
 Usage:
-  python3 watch.py          keep polling for run_minutes, then exit
-  python3 watch.py --once   poll one time, print the counts, exit
+  python3 watch.py               keep polling for run_minutes, then exit
+  python3 watch.py --once        poll one time, print the counts, exit
+  python3 watch.py --test-alert  send a clearly marked test alert, then exit
 """
 import html
 import json
@@ -254,7 +255,28 @@ def poll_once(state):
     return failed
 
 
+def test_alert():
+    """Send a marked test alert through every configured channel."""
+    section = SECTIONS[0]
+    _, body = open_message(section, {"seats": 1})
+    title = f"TEST alert: {label_of(section)}"
+    body = "This is a test. No seat is open.\n\n" + body
+    for name, env in (("ntfy", "NTFY_TOPIC"), ("Discord", "DISCORD_WEBHOOK_URL")):
+        log(f"{name}: {'configured' if os.environ.get(env, '').strip() else 'not set up'}")
+    safely(send_ntfy, title, body)
+    safely(send_discord, title, body)
+    number = safely(open_issue, title, body)
+    if number:
+        log(f"GitHub issue #{number} opened")
+        safely(close_issue, number, "Test finished. The watcher keeps running.")
+        return 0
+    log("GitHub issue could not be opened")
+    return 1
+
+
 def main():
+    if "--test-alert" in sys.argv[1:]:
+        return test_alert()
     once = "--once" in sys.argv[1:]
     if now_ny().date() > STOP_AFTER:
         log(f"Past {STOP_AFTER}, the last day to add. Nothing left to watch.")
