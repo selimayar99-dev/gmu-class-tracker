@@ -1,20 +1,30 @@
 name: GMU seat watch
 
-# Each run polls for about 5 hours 40 minutes, then the next one takes over.
-# The schedule fires more often than that on purpose: extra triggers simply
-# wait in line (or are replaced), so a skipped trigger never leaves a gap.
+# Each run polls for about 5 hours 40 minutes and then starts the next run
+# itself, so the watch is continuous. GitHub often delays or skips scheduled
+# triggers by hours, so the schedule below is only a safety net that restarts
+# the chain if a run ever dies.
 on:
   schedule:
     - cron: "17 */2 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "watch = keep polling, check = read the counts once and stop"
+        type: choice
+        options:
+          - watch
+          - check
+        default: watch
 
 concurrency:
-  group: gmu-seat-watch
+  group: gmu-seat-watch-${{ inputs.mode || 'watch' }}
   cancel-in-progress: false
 
 permissions:
   contents: read
   issues: write
+  actions: write
 
 jobs:
   watch:
@@ -23,9 +33,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Watch for open seats
-        run: python3 watch.py
+        id: watch
+        run: python3 watch.py ${{ inputs.mode == 'check' && '--once' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MENTION: ${{ github.repository_owner }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Hand over to the next run
+        if: steps.watch.outputs.chain == 'true'
+        run: gh workflow run seat-watch.yml --ref "$GITHUB_REF_NAME" -f mode=watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
