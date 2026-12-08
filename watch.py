@@ -61,6 +61,14 @@ def log(msg):
     print(f"[{now_ny():%Y-%m-%d %H:%M:%S}] {msg}", flush=True)
 
 
+def set_output(name, value):
+    """Pass a value to later steps of the GitHub Actions job."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"{name}={value}\n")
+
+
 def http(url, data=None, headers=None, method=None, timeout=20):
     hdrs = {"User-Agent": USER_AGENT}
     hdrs.update(headers or {})
@@ -285,7 +293,8 @@ def main():
             return 0
         pause = POLL_SECONDS - (time.time() - started)
         if time.time() + max(pause, 0) >= deadline:
-            log("Run window finished. The next scheduled run takes over.")
+            log("Run window finished. Handing over to the next run.")
+            set_output("chain", "true")
             return 0
         if pause > 0:
             time.sleep(pause)

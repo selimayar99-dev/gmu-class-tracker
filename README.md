@@ -13,7 +13,10 @@ It stops on its own after the date in `sections.json` (the last day to add).
    Actions minutes; a private repo would burn through the free allowance
    in a day or two at this speed.
 2. In the repo, open **Actions**, pick **GMU seat watch**, and press
-   **Run workflow** once to start it now. After that it keeps itself running.
+   **Run workflow** once to start it now. After that it keeps itself running:
+   each run polls for about 5 hours 40 minutes and then starts the next one.
+   To read the current counts without starting a long run, press
+   **Run workflow** with mode set to `check`.
 3. Open the run's log. Within a minute you should see lines such as
    `ECE 321 lab 202 (Mon 1:30-2:45 pm): 0 open (24/24, 0 waitlisted)`.
 
