@@ -17,6 +17,11 @@
       "name": "ECE 321 lab 203",
       "when": "Mon 5:55-7:10 pm",
       "swap_from": "16776"
+    },
+    {
+      "crn": "16779",
+      "name": "ECE 321 recitation 301",
+      "when": "Wed 5:55-7:10 pm"
     }
   ]
 }
